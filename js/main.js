@@ -164,7 +164,7 @@
   function curveB(u){ return [W*(.1 + .62*u + .1*Math.sin(u*6+1)), H*(.9 - .55*u)]; }
   function seed(){
     bubbles = []; sparks = []; trails = [];
-    var nb = small ? 14 : 24, ns = small ? 22 : 36, nt = small ? 22 : 34, i, k;
+    var nb = small ? 10 : 18, ns = small ? 16 : 28, nt = small ? 14 : 24, i, k;
     for (i=0;i<nb;i++) bubbles.push({x:Math.random()*W,y:Math.random()*H,r:3+Math.random()*10,v:.2+Math.random()*.55,ph:Math.random()*6.28,s:bubSprites[i%4]});
     for (i=0;i<ns;i++) sparks.push({x:Math.random()*W,y:Math.random()*H,r:.6+Math.random()*1.3,ph:Math.random()*6.28,sp:.6+Math.random()*1.6,star:Math.random()<.3,sz:10+Math.random()*14});
     for (k=0;k<2;k++) for (i=0;i<nt;i++) trails.push({f:k?curveB:curveA,u:Math.random(),sp:.012+Math.random()*.03,off:(Math.random()-.5)*34,r:.6+Math.random()*1.5,ph:Math.random()*6.28});
@@ -173,7 +173,7 @@
   function frame(t){
     if (!running) return;
     requestAnimationFrame(frame);
-    if (t - last < 33) return;
+    if (t - last < 41) return;
     last = t;
     var k = t/1000, i, b, s, p;
     g.clearRect(0,0,W,H);
@@ -220,6 +220,17 @@
     fxDirty = true;
   }, {passive:true});
   var rt; addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(function(){ small = Math.min(innerWidth, innerHeight) < 700; size(); seed(); }, 250); });
+  /* Rayos de luz: se dibujan una sola vez como imagen (en vez de un degradado animado) */
+  (function(){
+    var sh = document.querySelector('.shafts'); if (!sh) return;
+    var s = document.createElement('canvas'); s.width = 240; s.height = 480; var x = s.getContext('2d');
+    var beams = [[.05,.14,.1],[.22,.3,.07],[.4,.5,.12],[.62,.7,.07],[.8,.92,.1]];
+    beams.forEach(function(b){
+      var gr = x.createLinearGradient(0,0,0,480); gr.addColorStop(0,'rgba(190,235,255,'+(b[2]*1.6)+')'); gr.addColorStop(.8,'rgba(150,215,255,0)');
+      x.fillStyle = gr; x.beginPath(); x.moveTo(b[0]*240,0); x.lineTo(b[1]*240,0); x.lineTo((b[1]+.14)*240,480); x.lineTo((b[0]+.02)*240,480); x.closePath(); x.fill();
+    });
+    sh.style.backgroundImage = 'url(' + s.toDataURL('image/png') + ')';
+  })();
   size(); seed();
   if (reduce) { frame(40); running = false; } else { requestAnimationFrame(frame); }
 
